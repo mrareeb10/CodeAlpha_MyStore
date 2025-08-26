@@ -1,0 +1,40 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+    <title>MyStore</title>
+</head>
+<body>
+    <header class="container">
+    <h1><a href="/" style="text-decoration:none;color:inherit;">My Store</a></h1>
+    <nav>
+      <a href="/">Home</a>
+      <a href="{% url 'cart' %}">Cart</a>
+      <a href="{% url 'register' %}">Register</a>
+      {% if user.is_authenticated %}
+        <span>Hi, {{ user.username }}!</span>
+        <a href="{% url 'logout' %}">Logout</a>
+      {% else %}
+        <a href="{% url 'login' %}">Login</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main class="container">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="msg {{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="container">
+    <small>© {% now "Y" %} My Store</small>
+  </footer>
+    <script src="MyStore/static/script.js"></script>
+</body>
+</html>

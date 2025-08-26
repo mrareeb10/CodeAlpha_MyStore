@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyStore</title>
+</head>
+<body>
+    {% extends 'base.html' %}
+{% block title %}Order Placed — My Store{% endblock %}
+{% block content %}
+<h2>Thank you!</h2>
+{% if order %}
+  <p>Your order <strong>#{{ order.id }}</strong> was placed successfully.</p>
+  <p>Total: ${{ order.total_amount }}</p>
+{% else %}
+  <!-- fallback if you pass only order_id -->
+  <p>Your order was placed successfully.</p>
+{% endif %}
+<p><a href="/">Continue shopping</a></p>
+{% endblock %}
+
+</body>
+</html>

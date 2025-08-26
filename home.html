@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyStore</title>
+</head>
+<body>
+    {% extends 'base.html' %}
+    {% load static %}
+
+{#
+  Complete `home.html` template for the MyStore Django app.
+  - Expects context variables: products (queryset/page), featured_products (optional), categories (optional), page_obj (optional), request
+  - Product model is assumed to have: id, title, slug, price, old_price (optional), image (ImageField), short_description
+  - URL names used (adjust to your project's urls.py if different):
+      - 'product_detail' (args: product.slug)
+      - 'cart_add' (POST)
+      - 'category' (args: category.slug)
+      - 'signup' / 'login' / 'logout' (for header links — these come from base.html normally)
+
+  Tweak class names and markup/styles to fit your project's CSS (Bootstrap / Tailwind / custom).
+#}
+
+{% block title %}Home - MyStore{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  {# Flash messages #}
+  {% if messages %}
+    <div class="messages">
+      {% for message in messages %}
+        <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {# HERO / Featured carousel #}
+  {% if featured_products %}
+  <div id="featuredCarousel" class="carousel slide mb-4" data-bs-ride="carousel">
+    <div class="carousel-inner">
+      {% for p in featured_products %}
+      <div class="carousel-item {% if forloop.first %}active{% endif %}">
+        <a href="{% url 'product_list' p.slug %}">
+          {% if p.image %}
+            <img src="{{ product.image.url }}" class="d-block w-100" alt="{{ p.title }}">
+          {% else %}
+            <img src="{% static 'img/placeholder-landscape.png' %}" class="d-block w-100" alt="{{ p.title }}">
+          {% endif %}
+          <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded p-2">
+            <h5>{{ product.title }}</h5>
+            <p>{{ product.short_description|truncatechars:120 }}</p>
+          </div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#featuredCarousel" data-bs-slide="prev">
+      <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+      <span class="visually-hidden">Previous</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#featuredCarousel" data-bs-slide="next">
+      <span class="carousel-control-next-icon" aria-hidden="true"></span>
+      <span class="visually-hidden">Next</span>
+    </button>
+  </div>
+  {% endif %}
+
+  <div class="row">
+    {# Main column: search, product grid #}
+    <main class="col-lg-9">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Shop</h2>
+        <form class="d-flex" method="get" action=".">
+          <input name="q" class="form-control me-2" type="search" placeholder="Search products" aria-label="Search" value="{{ request.GET.q }}">
+          <button class="btn btn-outline-primary" type="submit">Search</button>
+        </form>
+      </div>
+
+      {% if products %}
+      <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
+        {% for product in products %}
+        <div class="col">
+          <div class="card h-100 shadow-sm">
+            <a href="{% url 'product_list' product.slug %}">
+              {% if product.image %}
+                <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.title }}" style="object-fit:cover; height:200px;">
+              {% else %}
+                <img src="{% static 'img/placeholder-square.png' %}" class="card-img-top" alt="{{ product.title }}" style="object-fit:cover; height:200px;">
+              {% endif %}
+            </a>
+            <div class="card-body d-flex flex-column">
+              <h5 class="card-title"><a class="text-decoration-none stretched-link" href="{% url 'product_detail' product.slug %}">{{ product.title }}</a></h5>
+              <p class="card-text small text-muted">{{ product.short_description|default:"No description"|truncatechars:80 }}</p>
+
+              <div class="mt-auto d-flex justify-content-between align-items-center">
+                <div>
+                  <strong class="fs-5">₹{{ product.price|floatformat:2 }}</strong>
+                  {% if product.old_price %}
+                    <small class="text-muted text-decoration-line-through ms-2">₹{{ product.old_price|floatformat:2 }}</small>
+                  {% endif %}
+                </div>
+
+                <form method="post" action="{% url 'cart_add' %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="product_id" value="{{ product.id }}">
+                  <input type="hidden" name="quantity" value="1">
+                  <button type="submit" class="btn btn-sm btn-primary">Add to cart</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      {# Pagination controls (if using Django Paginator and passing page_obj) #}
+      {% if page_obj %}
+      <nav aria-label="Page navigation" class="mt-4">
+        <ul class="pagination">
+          {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">Previous</a></li>
+          {% else %}
+            <li class="page-item disabled"><span class="page-link">Previous</span></li>
+          {% endif %}
+
+          {% for num in page_obj.paginator.page_range %}
+            {% if num == page_obj.number %}
+              <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+              <li class="page-item"><a class="page-link" href="?page={{ num }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">{{ num }}</a></li>
+            {% endif %}
+          {% endfor %}
+
+          {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">Next</a></li>
+          {% else %}
+            <li class="page-item disabled"><span class="page-link">Next</span></li>
+          {% endif %}
+        </ul>
+      </nav>
+      {% endif %}
+
+      {% else %}
+        <p class="lead">No products found. Try a different search or check back later.</p>
+      {% endif %}
+
+    </main>
+
+    {# Sidebar: categories, filters, small cart summary #}
+    <aside class="col-lg-3">
+      <div class="card mb-3">
+        <div class="card-body">
+          <h5 class="card-title">Categories</h5>
+          <ul class="list-unstyled mb-0">
+            {% if categories %}
+              {% for cat in categories %}
+              {% endfor %}
+            {% else %}
+              <li>No categories yet.</li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+
+      <div class="card mb-3">
+        <div class="card-body">
+          <h5 class="card-title">Quick cart</h5>
+          <p class="small">View items in your cart or go to checkout.</p>
+          <a href="{% url 'cart' %}" class="btn btn-sm btn-outline-secondary">Open cart</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <h6>Need help?</h6>
+          <p class="small text-muted">Contact support or check our FAQ for return & shipping policies.</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+
+</body>
+</html>

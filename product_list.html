@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyStore</title>
+</head>
+<body>
+    {% extends 'base.html' %}
+    {% block title %}Products — My Store{% endblock %}
+    {% block content %}
+    <h2>Products</h2>
+
+    <div class="grid">
+  {% for p in products %}
+  <div class="card">
+    <a href="{% url 'product_detail' product.id %}">
+      <img src="{{ product.image.url }}" alt="{{ product.name }}">
+      <h3>{{ product.name }}</h3>
+    </a>
+    <p class="price">${{ product.price }}</p>
+
+    <!-- simple GET add-to-cart to match your urls/tests -->
+    <a class="btn" href="{% url 'add_to_cart' p.id %}"
+       {% if p.stock == 0 %}aria-disabled="true" style="opacity:.5;pointer-events:none"{% endif %}>
+      {% if p.stock == 0 %}Out of Stock{% else %}Add to Cart{% endif %}
+    </a>
+  </div>
+  {% empty %}
+  <p>No products yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}
+</body>
+</html>
