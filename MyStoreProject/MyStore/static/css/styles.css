@@ -1,0 +1,121 @@
+body{
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: black;
+    color: darkorange;
+    text-align: center;
+}
+h1, h2, h3, h4, h5{
+    color: darkorange;
+    text-align: center;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.container{
+    width: 80%;
+    margin: auto;
+    overflow: hidden;
+}
+nav{
+    background: darkorange;
+    color: darkorange;
+    padding: 10px 0;
+    text-align: center;
+}
+.site-header {
+    padding: 20px 0 10px;
+}
+.brand-link {
+    text-decoration: none;
+    color: inherit;
+}
+.nav-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    align-items: center;
+    margin-top: 10px;
+}
+.nav-btn {
+    display: inline-block;
+    color: darkorange;
+    background: black;
+    padding: 10px 16px;
+    text-decoration: none;
+    border-radius: 999px;
+    font-weight: bold;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+.nav-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+.user-greeting {
+    color: darkorange;
+    font-weight: bold;
+    margin: 0 4px;
+}
+.btn{
+    display: inline-block;
+    color: black;
+    background: darkorange;
+    padding: 10px 20px;
+    text-decoration: none;
+    border-radius: 5px;
+}
+button{
+    background: darkorange;
+    color: black;
+    border: none;
+    padding: 10px 15px;
+    cursor: pointer;
+    border-radius: 5px;
+}
+strong{
+    color: darkorange;
+    text-align: center;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+form.form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    max-width: 450px;
+    margin: 0 auto;
+}
+
+form.form p {
+    width: 100%;
+    margin: 0;
+    text-align: left;
+}
+
+form.form p label {
+    display: block;
+    margin-bottom: 0.25rem;
+}
+
+form.form p input {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    margin: 0 auto;
+    box-sizing: border-box;
+    border: 1px solid darkorange;
+    border-radius: 5px;
+    background: black;
+    color: darkorange;
+}
+
+form.form p .helptext,
+form.form p span.helptext {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.95rem;
+    color: #ffb347;
+}
